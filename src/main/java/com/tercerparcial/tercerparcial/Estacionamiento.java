@@ -10,10 +10,13 @@ import java.util.List;
 import java.util.Map;
 
 public class Estacionamiento implements GestionArchivos {
-    private final Map<String, Vehiculo> vehiculos = new HashMap<>();
+    private final Map<String, Vehiculo> vehiculos = new HashMap<>(); // clave = placas: búsqueda directa y sin repetidas
     private final List<String> errores = new ArrayList<>();
-    private int cargados = 0;
+    private int cargados = 0; // cuenta solo los registros válidos de la última carga
 
+    // 1) rango del cajón
+    // 2) placas repetidas: el Map ya las indexa, containsKey lo resuelve
+    // 3) cajón ocupado: hay que recorrer los valores porque la clave son las placas, no el cajón
     public void agregar(Vehiculo v) throws DatoInvalidoException {
         if (v.getCajon() < 1 || v.getCajon() > 10)
             throw new DatoInvalidoException("Cajón fuera de rango (1 a 10): " + v.getCajon());
@@ -39,23 +42,25 @@ public class Estacionamiento implements GestionArchivos {
 
     @Override
     public void cargar(String ruta) throws IOException {
-        errores.clear();
+        errores.clear(); // cada carga empieza con la lista de errores limpia
         cargados = 0;
         List<String> lineas = Files.readAllLines(Paths.get(ruta)); // IOException sale hacia afuera
         for (int i = 0; i < lineas.size(); i++) {
-            if (lineas.get(i).trim().isEmpty()) continue;
+            if (lineas.get(i).trim().isEmpty()) continue; // las líneas en blanco no cuentan como error
+            // este try/catch está DENTRO del for: un registro malo se anota y el ciclo sigue con la siguiente línea
             try {
                 agregar(crearVehiculo(lineas.get(i)));
                 cargados++;
             } catch (DatoInvalidoException e) {
-                errores.add("Línea " + (i + 1) + ": " + e.getMessage());
+                errores.add("Línea " + (i + 1) + ": " + e.getMessage()); // i + 1 porque el índice empieza en 0 y las líneas se cuentan desde 1
             }
         }
     }
 
     // Formato: TIPO;PLACAS;MARCA;MODELO;CAJON
     private Vehiculo crearVehiculo(String linea) throws DatoInvalidoException {
-        String[] c = linea.split(";", -1);
+        String[] c = linea.split(";", -1); // el -1 conserva los campos vacíos del final; sin él "A;B;C;D;" daría 4 campos en vez de 5
+        // se revisa campo por campo que no estén vacíos antes de convertir nada
         if (c.length != 5)
             throw new DatoInvalidoException("Número incorrecto de campos (se esperaban 5, hay " + c.length + ")");
         for (String campo : c)
@@ -63,17 +68,18 @@ public class Estacionamiento implements GestionArchivos {
 
         int cajon;
         try {
-            cajon = Integer.parseInt(c[4].trim());
+            cajon = Integer.parseInt(c[4].trim()); // lanza NumberFormatException si el cajón no es número; se convierte en DatoInvalidoException
         } catch (NumberFormatException e) {
             throw new DatoInvalidoException("Cajón no numérico: " + c[4].trim());
         }
         return switch (c[0].trim().toUpperCase()) {
             case "AUTOMOVIL" -> new Automovil(c[1], c[2], c[3], cajon);
             case "MOTOCICLETA" -> new Motocicleta(c[1], c[2], c[3], cajon);
-            default -> throw new DatoInvalidoException("Tipo desconocido: " + c[0].trim());
+            default -> throw new DatoInvalidoException("Tipo desconocido: " + c[0].trim()); // cualquier tipo que no sea AUTOMOVIL o MOTOCICLETA cae aquí
         };
     }
 
+    // mismo formato TIPO;PLACAS;MARCA;MODELO;CAJON para que cargar() pueda leer lo que guardar() escribió.
     @Override
     public void guardar(String ruta) throws IOException {
         List<String> lineas = new ArrayList<>();

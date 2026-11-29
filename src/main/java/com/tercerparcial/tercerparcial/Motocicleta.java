@@ -8,6 +8,7 @@ public class Motocicleta extends Vehiculo {
     @Override
     public String getTipo() { return "MOTOCICLETA"; }
 
+    // implementa el método abstracto de Vehiculo con la tarifa fija
     @Override
     public double calcularTarifa() { return 15; }
 }

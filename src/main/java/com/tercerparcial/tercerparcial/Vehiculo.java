@@ -24,6 +24,7 @@ public abstract class Vehiculo {
 
     public abstract double calcularTarifa();
 
+    // llama a calcularTarifa(): aquí se ve el polimorfismo, cada subclase responde su tarifa
     @Override
     public String toString() {
         return String.format("%s | Placas: %s | %s %s | Cajón: %d | Tarifa: $%.2f",

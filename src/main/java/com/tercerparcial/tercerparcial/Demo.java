@@ -23,6 +23,7 @@ public class Demo {
             for (String err : e1.getErrores()) System.out.println("  " + err);
             e1.guardar("vehiculos_guardados.txt");
 
+            // e2 es una instancia nueva y vacía: si recupera los vehículos, el guardado funciona
             Estacionamiento e2 = new Estacionamiento();
             e2.cargar("vehiculos_guardados.txt");
             System.out.println("Recuperados en nueva instancia:");

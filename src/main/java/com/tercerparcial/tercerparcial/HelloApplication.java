@@ -54,6 +54,7 @@ public class HelloApplication extends Application {
         stage.show();
     }
 
+    // el mismo método sirve para vehiculos.txt y vehiculos_guardados.txt, solo cambia la ruta
     private void cargar(String ruta) {
         try {
             estacionamiento.cargar(ruta);
@@ -66,7 +67,7 @@ public class HelloApplication extends Application {
                 for (String err : estacionamiento.getErrores()) sb.append("  - ").append(err).append("\n");
             }
             txtSalida.setText(sb.toString());
-        } catch (IOException ex) {
+        } catch (IOException ex) { // error de archivo, distinto de los errores de validación que vienen en getErrores()
             txtSalida.setText("Error de lectura del archivo: " + ex.getMessage());
         }
     }
@@ -85,7 +86,7 @@ public class HelloApplication extends Application {
     private void buscar() {
         String placas = txtPlacas.getText().trim();
         if (placas.isEmpty()) {
-            txtSalida.setText("Escribe unas placas.");
+            txtSalida.setText("Escribe unas placas."); // si el TextField está vacío se avisa y se sale con return, sin tocar el estacionamiento
             return;
         }
         Vehiculo v = estacionamiento.buscar(placas);
@@ -95,7 +96,7 @@ public class HelloApplication extends Application {
     private void retirar() {
         String placas = txtPlacas.getText().trim();
         if (placas.isEmpty()) {
-            txtSalida.setText("Escribe unas placas.");
+            txtSalida.setText("Escribe unas placas."); // si el TextField está vacío se avisa y se sale con return, sin tocar el estacionamiento
             return;
         }
         Vehiculo v = estacionamiento.retirar(placas);
@@ -106,6 +107,7 @@ public class HelloApplication extends Application {
 
     private void guardar() {
         try {
+            // ARCHIVO_GUARDADO es constante para no escribir el nombre en varios lados
             estacionamiento.guardar(ARCHIVO_GUARDADO);
             txtSalida.setText("Guardado en " + new File(ARCHIVO_GUARDADO).getAbsolutePath());
         } catch (IOException ex) {
